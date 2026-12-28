@@ -1,0 +1,16 @@
+name: APK derle
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          Z=$(ls -t *.zip | head -1)
+          unzip -q "$Z" -d proje
+          CODE=${{ github.run_number }} bash proje/build.sh
+          gh release create "v${{ github.run_number }}" proje/out/EtiketSayar.apk --title "Etiket Sayar 1.${{ github.run_number }}" --notes "APK aşağıda"
+        env:
+          GH_TOKEN: ${{ github.token }}
